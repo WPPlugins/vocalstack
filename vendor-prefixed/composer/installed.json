@@ -1,0 +1,68 @@
+{
+    "packages": [
+        {
+            "name": "vocalstack/sdk",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/vocalstack/php-sdk.git",
+                "reference": "ba44f868610b3e44e6ab8bd8c6b844fb5e40356c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/vocalstack/php-sdk/zipball/ba44f868610b3e44e6ab8bd8c6b844fb5e40356c",
+                "reference": "ba44f868610b3e44e6ab8bd8c6b844fb5e40356c",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "php": ">=8.1"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5",
+                "phrity/websocket": "^3"
+            },
+            "suggest": {
+                "ext-curl": "The default HTTP client (VocalStack\\Http\\CurlHttpClient); without it pass your own VocalStack\\Http\\HttpClient",
+                "phrity/websocket": "Realtime sessions, publishing and event sockets (^3)"
+            },
+            "time": "2026-10-19T19:29:29+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "VocalStack\\WP\\Vendor\\VocalStack\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "VocalStack speech API SDK for PHP: one client grouped by resource, file and link transcription, realtime WebSocket streaming.",
+            "homepage": "https://vocalstack.com",
+            "keywords": [
+                "Transcription",
+                "api",
+                "captions",
+                "realtime",
+                "sdk",
+                "speech",
+                "speech-to-text",
+                "translation",
+                "vocalstack",
+                "websocket"
+            ],
+            "support": {
+                "issues": "https://github.com/vocalstack/php-sdk/issues",
+                "source": "https://github.com/vocalstack/php-sdk"
+            },
+            "install-path": "../vocalstack/sdk"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}
