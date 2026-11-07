@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'vocalstack/wp-plugin',
-        'pretty_version' => 'v0.1.0',
-        'version' => '0.1.0.0',
-        'reference' => '75fa9ab3dbad58c56777c69e724f7d4bafa32ae7',
+        'pretty_version' => 'v0.2.0',
+        'version' => '0.2.0.0',
+        'reference' => '458848e8e7f2a104b76fc80211063eee9b8307d5',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'vocalstack/wp-plugin' => array(
-            'pretty_version' => 'v0.1.0',
-            'version' => '0.1.0.0',
-            'reference' => '75fa9ab3dbad58c56777c69e724f7d4bafa32ae7',
+            'pretty_version' => 'v0.2.0',
+            'version' => '0.2.0.0',
+            'reference' => '458848e8e7f2a104b76fc80211063eee9b8307d5',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
