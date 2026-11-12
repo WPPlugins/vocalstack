@@ -2,9 +2,9 @@
   'root' => 
   array (
     'name' => 'vocalstack/wp-plugin',
-    'pretty_version' => 'v0.3.0',
-    'version' => '0.3.0.0',
-    'reference' => 'fa02ff7444d26f031fafc71d710711df691e4807',
+    'pretty_version' => 'v0.3.1',
+    'version' => '0.3.1.0',
+    'reference' => 'da6722ce5f901c420bd811037b79d3bb8288d0bf',
     'type' => 'wordpress-plugin',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
