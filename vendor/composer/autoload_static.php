@@ -28,6 +28,7 @@ class ComposerStaticInitaea5a97ec762117257759e4dcc3d6b24
         'VocalStack\\WP\\Admin\\WidgetPreview' => __DIR__ . '/../..' . '/src/Admin/WidgetPreview.php',
         'VocalStack\\WP\\Assets' => __DIR__ . '/../..' . '/src/Assets.php',
         'VocalStack\\WP\\Balance' => __DIR__ . '/../..' . '/src/Balance.php',
+        'VocalStack\\WP\\Connect' => __DIR__ . '/../..' . '/src/Connect.php',
         'VocalStack\\WP\\Front\\Captions' => __DIR__ . '/../..' . '/src/Front/Captions.php',
         'VocalStack\\WP\\Front\\Transcript' => __DIR__ . '/../..' . '/src/Front/Transcript.php',
         'VocalStack\\WP\\Front\\Widgets' => __DIR__ . '/../..' . '/src/Front/Widgets.php',
@@ -54,6 +55,7 @@ class ComposerStaticInitaea5a97ec762117257759e4dcc3d6b24
         'VocalStack\\WP\\Widgets\\Ticket' => __DIR__ . '/../..' . '/src/Widgets/Ticket.php',
         'VocalStack\\WP\\Widgets\\UploadRoutes' => __DIR__ . '/../..' . '/src/Widgets/UploadRoutes.php',
         'VocalStack\\WP\\Widgets\\Widgets' => __DIR__ . '/../..' . '/src/Widgets/Widgets.php',
+        'VocalStack\\WP\\Workspace' => __DIR__ . '/../..' . '/src/Workspace.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

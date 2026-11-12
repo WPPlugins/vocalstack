@@ -13,6 +13,7 @@ return array(
     'VocalStack\\WP\\Admin\\WidgetPreview' => $baseDir . '/src/Admin/WidgetPreview.php',
     'VocalStack\\WP\\Assets' => $baseDir . '/src/Assets.php',
     'VocalStack\\WP\\Balance' => $baseDir . '/src/Balance.php',
+    'VocalStack\\WP\\Connect' => $baseDir . '/src/Connect.php',
     'VocalStack\\WP\\Front\\Captions' => $baseDir . '/src/Front/Captions.php',
     'VocalStack\\WP\\Front\\Transcript' => $baseDir . '/src/Front/Transcript.php',
     'VocalStack\\WP\\Front\\Widgets' => $baseDir . '/src/Front/Widgets.php',
@@ -39,4 +40,5 @@ return array(
     'VocalStack\\WP\\Widgets\\Ticket' => $baseDir . '/src/Widgets/Ticket.php',
     'VocalStack\\WP\\Widgets\\UploadRoutes' => $baseDir . '/src/Widgets/UploadRoutes.php',
     'VocalStack\\WP\\Widgets\\Widgets' => $baseDir . '/src/Widgets/Widgets.php',
+    'VocalStack\\WP\\Workspace' => $baseDir . '/src/Workspace.php',
 );
