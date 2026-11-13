@@ -258,17 +258,6 @@ namespace VocalStack\WP\Vendor {
     array (
     ),
   ),
-  'VocalStack\\Resources\\Jobs' => 
-  array (
-    'type' => 'class',
-    'classname' => 'Jobs',
-    'isabstract' => false,
-    'namespace' => 'VocalStack\\Resources',
-    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Jobs',
-    'implements' => 
-    array (
-    ),
-  ),
   'VocalStack\\Resources\\Languages' => 
   array (
     'type' => 'class',
@@ -313,17 +302,6 @@ namespace VocalStack\WP\Vendor {
     array (
     ),
   ),
-  'VocalStack\\Resources\\Recordings' => 
-  array (
-    'type' => 'class',
-    'classname' => 'Recordings',
-    'isabstract' => false,
-    'namespace' => 'VocalStack\\Resources',
-    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Recordings',
-    'implements' => 
-    array (
-    ),
-  ),
   'VocalStack\\Resources\\Rtmp' => 
   array (
     'type' => 'class',
@@ -357,6 +335,39 @@ namespace VocalStack\WP\Vendor {
     array (
     ),
   ),
+  'VocalStack\\Resources\\SpeakerInvites' => 
+  array (
+    'type' => 'class',
+    'classname' => 'SpeakerInvites',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Resources',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\SpeakerInvites',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Resources\\Speakers' => 
+  array (
+    'type' => 'class',
+    'classname' => 'Speakers',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Resources',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Speakers',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Resources\\Tags' => 
+  array (
+    'type' => 'class',
+    'classname' => 'Tags',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Resources',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Tags',
+    'implements' => 
+    array (
+    ),
+  ),
   'VocalStack\\Resources\\Transcriptions' => 
   array (
     'type' => 'class',
@@ -364,6 +375,17 @@ namespace VocalStack\WP\Vendor {
     'isabstract' => false,
     'namespace' => 'VocalStack\\Resources',
     'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Transcriptions',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Resources\\Uploads' => 
+  array (
+    'type' => 'class',
+    'classname' => 'Uploads',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Resources',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Uploads',
     'implements' => 
     array (
     ),
@@ -456,6 +478,17 @@ namespace VocalStack\WP\Vendor {
     array (
     ),
   ),
+  'VocalStack\\Tests\\PlayerTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'PlayerTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\PlayerTest',
+    'implements' => 
+    array (
+    ),
+  ),
   'VocalStack\\Tests\\RealtimeTest' => 
   array (
     'type' => 'class',
@@ -463,6 +496,17 @@ namespace VocalStack\WP\Vendor {
     'isabstract' => false,
     'namespace' => 'VocalStack\\Tests',
     'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\RealtimeTest',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Tests\\ReconnectTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'ReconnectTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\ReconnectTest',
     'implements' => 
     array (
     ),
@@ -508,6 +552,17 @@ namespace VocalStack\WP\Vendor {
     'isabstract' => false,
     'namespace' => 'VocalStack\\Tests',
     'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\UploadTest',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Tests\\UploadsTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'UploadsTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\UploadsTest',
     'implements' => 
     array (
     ),

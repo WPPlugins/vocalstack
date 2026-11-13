@@ -7,12 +7,6 @@ namespace VocalStack\WP\Vendor\VocalStack;
 use VocalStack\WP\Vendor\VocalStack\Http\Transport;
 use VocalStack\WP\Vendor\VocalStack\Resources\Group;
 
-/**
- * `$vs->realtime`: a realtime session is a signed token plus one socket
- * (RealtimeSession, over the public WS frame protocol; a recording's
- * publisher stream is one too). Nothing is stored: the transcript is what
- * the socket sends.
- */
 final class Realtime extends Group
 {
     public function __construct(Transport $t, private readonly float $readyDeadline)
@@ -20,26 +14,11 @@ final class Realtime extends Group
         parent::__construct($t);
     }
 
-    /**
-     * `POST /v1/realtime/sessions`: validate the options, get a signed
-     * `streamUrl`. The options are SessionOptions, as on the wire
-     * (`spokenLanguage`, `speakerLabels`, `latencyMode`, `events`, `input`, ...).
-     *
-     * @param array<string, mixed> $options
-     * @return array<string, mixed> `{ sessionId, streamUrl, expiresAt }`
-     */
-    public function createSession(array $options = []): array
+    public function createSession(array $options = [], ?string $idempotencyKey = null): array
     {
-        return $this->t->json('POST', '/v1/realtime/sessions', json: self::body($options));
+        return $this->t->json('POST', '/v1/realtime/sessions', json: self::body($options), idempotencyKey: $idempotencyKey);
     }
 
-    /**
-     * `createSession`, then open the socket and wait for `session.ready`.
-     * `onFrame` sees every server frame, lifecycle included (see
-     * RealtimeSession::connect()).
-     *
-     * @param array<string, mixed> $options
-     */
     public function connect(array $options = [], ?float $readyDeadline = null, ?callable $onFrame = null): RealtimeSession
     {
         Http\WebSocket::requireLibrary();
@@ -52,25 +31,20 @@ final class Realtime extends Group
         );
     }
 
-    /**
-     * Languages, audio formats and limits.
-     *
-     * @return array<string, mixed>
-     */
     public function capabilities(): array
     {
         return $this->t->json('GET', '/v1/realtime/capabilities');
     }
 
-    /**
-     * Stream an encoded file (mp3, wav, flac, ogg, m4a...; a path, an
-     * `Upload::bytes(...)` or a stream) through a realtime session and
-     * collect the transcript. Nothing is stored; for a stored, shareable
-     * transcription use `$vs->transcriptions->create(file: ...)`.
-     *
-     * @param string|Upload|resource $source
-     * @param array<string, mixed> $options SessionOptions besides `input`
-     */
+    public function warm(string $clientKind, bool $canStart, ?string $spokenLanguage = null): void
+    {
+        $body = ['clientKind' => $clientKind, 'canStart' => $canStart];
+        if ($spokenLanguage !== null) {
+            $body['spokenLanguage'] = $spokenLanguage;
+        }
+        $this->t->json('POST', '/v1/realtime/warm', json: $body);
+    }
+
     public function transcribeFile(
         mixed $source,
         array $options = [],
@@ -87,11 +61,6 @@ final class Realtime extends Group
         }
     }
 
-    /**
-     * The same for a link the engine fetches itself.
-     *
-     * @param array<string, mixed> $options SessionOptions besides `input`
-     */
     public function transcribeUrl(
         string $url,
         array $options = [],

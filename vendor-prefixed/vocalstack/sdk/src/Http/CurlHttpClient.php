@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 namespace VocalStack\WP\Vendor\VocalStack\Http;
 
-/**
- * The default HttpClient, over ext-curl. Multipart bodies are streamed
- * through CURLOPT_READFUNCTION: a file is never read whole into memory.
- */
 final class CurlHttpClient implements HttpClient
 {
-    /** @param float $timeout seconds for the whole request (0: none) */
     public function __construct(private readonly float $timeout = 300.0)
     {
         if (!extension_loaded('curl')) {
@@ -35,7 +30,7 @@ final class CurlHttpClient implements HttpClient
             CURLOPT_HEADERFUNCTION => static function ($ch, string $line) use (&$responseHeaders): int {
                 $len = strlen($line);
                 if (preg_match('#^HTTP/\S+\s+\d+#', $line)) {
-                    $responseHeaders = []; // a new response (after a 100 Continue)
+                    $responseHeaders = [];
                 } elseif (str_contains($line, ':')) {
                     [$name, $value] = explode(':', $line, 2);
                     $responseHeaders[strtolower(trim($name))][] = trim($value);
@@ -49,15 +44,13 @@ final class CurlHttpClient implements HttpClient
         $headers['expect'] = '';
         if ($body instanceof MultipartBody) {
             $length = $body->length();
-            if ($length === null) {
-                $headers['transfer-encoding'] = 'chunked';
-            } else {
-                $headers['content-length'] = (string) $length;
+            if ($length !== null) {
+                $opts[CURLOPT_INFILESIZE] = $length;
             }
             $chunks = $body->chunks();
             $buffer = '';
             $started = false;
-            $opts[CURLOPT_POST] = true;
+            $opts[CURLOPT_UPLOAD] = true;
             $opts[CURLOPT_READFUNCTION] = static function ($ch, $fd, int $want) use ($chunks, &$buffer, &$started): string {
                 while (strlen($buffer) < $want) {
                     if ($started) {
@@ -86,7 +79,8 @@ final class CurlHttpClient implements HttpClient
         if ($content === false) {
             $error = curl_error($ch);
             $errno = curl_errno($ch);
-            throw new ConnectionException("{$method} {$url}: {$error}", $errno);
+            $bare = strtok($url, '?#');
+            throw new ConnectionException("{$method} {$bare}: {$error}", $errno);
         }
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         return new HttpResponse($status, $responseHeaders, is_string($content) ? $content : '');

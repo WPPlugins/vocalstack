@@ -15,7 +15,6 @@ use VocalStack\WP\Vendor\VocalStack\VocalStackException;
 
 use function VocalStack\WP\Vendor\VocalStack\paceRealtime;
 
-/** The realtime socket against a local WebSocket server: refusals, deadlines, frames sent, helpers. */
 final class RealtimeTest extends TestCase
 {
     private static function committed(int $seq, string $text): array
@@ -79,6 +78,24 @@ final class RealtimeTest extends TestCase
         $this->assertSame('eof', $session->doneReason);
     }
 
+    public function testQueuedFramesReachOnFrameAndReArmTheDeadline(): void
+    {
+        $server = new WsServer(['frames' => [
+            ['type' => 'session.queued', 'position' => 2, 'waitedS' => 0, 'bufferedS' => 0, 'droppedS' => 0], ['$delayMs' => 300],
+            ['type' => 'session.queued', 'position' => 1, 'waitedS' => 0.3, 'bufferedS' => 0, 'droppedS' => 0], ['$delayMs' => 300],
+            ['type' => 'session.ready'], self::done(),
+        ]]);
+        $queued = [];
+        $session = RealtimeSession::connect('s1', $server->url(), readyDeadline: 0.5, onFrame: function (array $f) use (&$queued): void {
+            if ($f['type'] === 'session.queued') {
+                $queued[] = $f['position'];
+            }
+        });
+        $this->assertSame([2, 1], $queued);
+        $this->assertSame([], iterator_to_array($session->events(), false));
+        $this->assertSame('eof', $session->doneReason);
+    }
+
     public function testAnErrorBeforeReadyAndCloseBeforeReady(): void
     {
         $e = self::connectError(['frames' => [['type' => 'error', 'code' => 'invalid_options', 'message' => 'bad', 'retryable' => false]]]);
@@ -108,6 +125,33 @@ final class RealtimeTest extends TestCase
         iterator_to_array($session->events());
     }
 
+    public function testASocketThatClosesWithNoSessionDoneIsEngineLost(): void
+    {
+        $server = new WsServer(['frames' => [['type' => 'session.ready'], self::committed(0, 'before the loss'), ['$close' => true]]]);
+        $session = RealtimeSession::connect('s1', $server->url());
+        $seen = [];
+        try {
+            foreach ($session as $ev) {
+                $seen[] = $ev['segment']['text'];
+            }
+            $this->fail('a lost engine ended quietly');
+        } catch (VocalStackException $e) {
+            $this->assertSame('engine_lost', $e->errorCode);
+            $this->assertTrue($e->retryable);
+        }
+        $this->assertSame(['before the loss'], $seen, 'what came before the loss is still read');
+        $this->assertNull($session->doneReason);
+        $this->assertTrue($session->ended());
+    }
+
+    public function testASocketClosedByCloseEndsQuietly(): void
+    {
+        $server = new WsServer(['frames' => [['type' => 'session.ready'], ['$waitEof' => true], self::done()]]);
+        $session = RealtimeSession::connect('s1', $server->url());
+        $session->close();
+        $this->assertSame([], iterator_to_array($session->events()));
+    }
+
     public function testWhatTheClientSends(): void
     {
         $server = new WsServer(['frames' => [['type' => 'session.ready'], ['$waitEof' => true], self::done()]]);
@@ -119,7 +163,7 @@ final class RealtimeTest extends TestCase
         foreach ($session as $ev) {
         }
         $session->close();
-        $session->sendAudio('late'); // racing the end: dropped, no exception
+        $session->sendAudio('late');
         $got = array_map(
             static fn (array $f) => $f['op'] === 1 ? $f['payload'] : "binary:{$f['payload']}",
             array_values(array_filter($server->received(), static fn ($f) => $f['op'] === 1 || $f['op'] === 2)),
@@ -169,7 +213,7 @@ final class RealtimeTest extends TestCase
         $server = new WsServer(['frames' => [['type' => 'session.ready'], ['$delayMs' => 100], self::committed(0, 'early'),
             ['$waitEof' => true], self::committed(1, 'late'), self::done()]]);
         $session = RealtimeSession::connect('s1', $server->url());
-        $pcm = str_repeat("\0", 64000 / 2); // half a second
+        $pcm = str_repeat("\0", 64000 / 2);
         $start = microtime(true);
         $texts = [];
         foreach (paceRealtime($session, $pcm, chunkSeconds: 0.1, speed: 2.0) as $ev) {
@@ -185,12 +229,12 @@ final class RealtimeTest extends TestCase
     {
         $server = new WsServer(['frames' => [['type' => 'session.ready'], self::done('cancelled')]]);
         $vs = new VocalStack(apiKey: 'vs_key_x', baseUrl: 'http://api.test', httpClient: new FakeHttpClient([[200, null]]));
-        $session = $vs->recordings->publish(['streamUrl' => $server->url(), 'recording' => ['id' => 'r1']]);
-        $this->assertSame('r1', $session->sessionId);
+        $session = $vs->transcriptions->publish(['streamUrl' => $server->url(), 'transcription' => ['id' => 't1']]);
+        $this->assertSame('t1', $session->sessionId);
         iterator_to_array($session);
         $this->assertSame('cancelled', $session->doneReason);
         try {
-            $vs->recordings->publish(['recording' => ['id' => 'r1']]);
+            $vs->transcriptions->publish(['transcription' => ['id' => 't1']]);
             $this->fail('no exception');
         } catch (VocalStackException $e) {
             $this->assertSame('invalid_state', $e->errorCode);
@@ -201,10 +245,10 @@ final class RealtimeTest extends TestCase
     {
         $server = new WsServer(['frames' => [['type' => 'subscribe.ready', 'lastSeq' => 3]]]);
         $vs = new VocalStack(apiKey: 'vs_key_x', baseUrl: "http://127.0.0.1:{$server->port}", deviceId: 'dev1', httpClient: new FakeHttpClient([[200, null]]));
-        $ws = $vs->recordings->subscribe('r 1', lang: 'fr');
+        $ws = $vs->transcriptions->subscribe('t 1', lang: 'fr');
         $this->assertSame([['type' => 'subscribe.ready', 'lastSeq' => 3]], iterator_to_array($ws->messages(), false));
         $req = $server->request();
         $this->assertSame('Bearer vs_key_x', $req['headers']['authorization']);
-        $this->assertStringStartsWith('GET /v1/recordings/r%201/subscribe?lang=fr&device=dev1 ', $req['head']);
+        $this->assertStringStartsWith('GET /v1/transcriptions/t%201/subscribe?lang=fr&device=dev1 ', $req['head']);
     }
 }

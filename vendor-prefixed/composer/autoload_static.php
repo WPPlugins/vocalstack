@@ -4,7 +4,7 @@
 
 namespace VocalStack\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInit76743832808bc764a00f62c771d27fc1
+class ComposerStaticInit261ecf9313d08fe48e732c2dcb721fef
 {
     public static $files = array (
         '01e31219e70823254d704883cc08e7fb' => __DIR__ . '/..' . '/vocalstack/sdk/src/functions.php',
@@ -47,16 +47,18 @@ class ComposerStaticInit76743832808bc764a00f62c771d27fc1
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Corrections' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Corrections.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Events' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Events.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Group' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Group.php',
-        'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Jobs' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Jobs.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Languages' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Languages.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Me' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Me.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Meta' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Meta.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\ParentResource' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/ParentResource.php',
-        'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Recordings' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Recordings.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Rtmp' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Rtmp.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Search' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Search.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\ShareLinks' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/ShareLinks.php',
+        'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\SpeakerInvites' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/SpeakerInvites.php',
+        'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Speakers' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Speakers.php',
+        'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Tags' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Tags.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Transcriptions' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Transcriptions.php',
+        'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Uploads' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Uploads.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Resources\\Voices' => __DIR__ . '/..' . '/vocalstack/sdk/src/Resources/Voices.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\Upload' => __DIR__ . '/..' . '/vocalstack/sdk/src/Upload.php',
         'VocalStack\\WP\\Vendor\\VocalStack\\VocalStack' => __DIR__ . '/..' . '/vocalstack/sdk/src/VocalStack.php',
@@ -66,9 +68,9 @@ class ComposerStaticInit76743832808bc764a00f62c771d27fc1
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit76743832808bc764a00f62c771d27fc1::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit76743832808bc764a00f62c771d27fc1::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit76743832808bc764a00f62c771d27fc1::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit261ecf9313d08fe48e732c2dcb721fef::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit261ecf9313d08fe48e732c2dcb721fef::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit261ecf9313d08fe48e732c2dcb721fef::$classMap;
 
         }, null, ClassLoader::class);
     }
