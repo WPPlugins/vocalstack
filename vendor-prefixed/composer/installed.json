@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "vocalstack/sdk",
-            "version": "v2.2.0",
-            "version_normalized": "2.2.0.0",
+            "version": "v2.3.0",
+            "version_normalized": "2.3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vocalstack/php-sdk.git",
-                "reference": "8dcff02efe6817baa7e04fc562b6e339a53aaac4"
+                "reference": "bd5bc6a07b08fe86f2d2df523ee1d7784113b6a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vocalstack/php-sdk/zipball/8dcff02efe6817baa7e04fc562b6e339a53aaac4",
-                "reference": "8dcff02efe6817baa7e04fc562b6e339a53aaac4",
+                "url": "https://api.github.com/repos/vocalstack/php-sdk/zipball/bd5bc6a07b08fe86f2d2df523ee1d7784113b6a3",
+                "reference": "bd5bc6a07b08fe86f2d2df523ee1d7784113b6a3",
                 "shasum": ""
             },
             "require": {
@@ -27,7 +27,7 @@
                 "ext-curl": "The default HTTP client (VocalStack\\Http\\CurlHttpClient); without it pass your own VocalStack\\Http\\HttpClient",
                 "phrity/websocket": "Realtime sessions, publishing and event sockets (^3)"
             },
-            "time": "2026-11-13T16:22:52+00:00",
+            "time": "2026-11-14T18:29:31+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
