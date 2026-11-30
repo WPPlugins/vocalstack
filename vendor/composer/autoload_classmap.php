@@ -33,6 +33,7 @@ return array(
     'VocalStack\\WP\\Transcriber\\TranscriberError' => $baseDir . '/src/Transcriber/TranscriberError.php',
     'VocalStack\\WP\\Transcriber\\Unavailable' => $baseDir . '/src/Transcriber/Unavailable.php',
     'VocalStack\\WP\\Transcriber\\WpHttpClient' => $baseDir . '/src/Transcriber/WpHttpClient.php',
+    'VocalStack\\WP\\Widgets\\Library' => $baseDir . '/src/Widgets/Library.php',
     'VocalStack\\WP\\Widgets\\PlayerRoutes' => $baseDir . '/src/Widgets/PlayerRoutes.php',
     'VocalStack\\WP\\Widgets\\Policy' => $baseDir . '/src/Widgets/Policy.php',
     'VocalStack\\WP\\Widgets\\RecordRoutes' => $baseDir . '/src/Widgets/RecordRoutes.php',

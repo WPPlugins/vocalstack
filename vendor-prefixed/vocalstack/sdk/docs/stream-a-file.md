@@ -46,7 +46,7 @@ Open the socket, wait for `session.ready`, then send the file as binary frames i
 
 ## 4. Finish
 
-After the last commit the server sends `session.done`: `reason` is `eof`, or `max_duration` when a file with no declared length ran past the limit and was cut, and `stats.realtimeFactor` says how much faster than real time it ran. The socket then closes.
+After the last commit the server sends `session.done`: `reason` is `eof`, or `max_duration` when a file with no declared length ran past the limit and was cut, and `stats.realtimeFactor` says how much faster than real time it ran. The socket then closes. A server that restarts goes on serving a file's socket until it has to go, and sends it no restart close. When the file is not done by then, the socket drops with no close frame and the same `streamUrl` is accepted once, within about 90 seconds: the server keeps nothing of an upload it did not finish, so send the file again from its first byte, and it is transcribed again from its start (the SDKs do this when given a path, a Blob or bytes). After that, create a new realtime session.
 
 ## Complete code
 

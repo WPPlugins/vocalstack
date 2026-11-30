@@ -19,4 +19,12 @@ final class Connect extends Group
         ];
         return $this->t->json('POST', '/v1/connect/token', form: $form, anonymous: true, noRetry: true, oauthErrors: true);
     }
+
+    /**
+     * Revokes the API key this client is using, and only that one.
+     */
+    public function revoke(): void
+    {
+        $this->t->json('POST', '/v1/connect/revoke', noRetry: true);
+    }
 }

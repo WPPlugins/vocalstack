@@ -13,7 +13,7 @@ final class Speakers extends Group
 {
     public function list(?string $lifecycle = null): array
     {
-        return self::many($this->t->json('GET', '/v1/speakers', query: ['lifecycle' => $lifecycle]), 'speakers');
+        return self::allPages(fn (?string $c) => $this->t->json('GET', '/v1/speakers', query: ['lifecycle' => $lifecycle, 'cursor' => $c]), 'speakers');
     }
 
     public function get(string $id): array
@@ -100,7 +100,7 @@ final class Speakers extends Group
     public function appearanceSamples(string $transcriptionId, int $appearance, ?array $spans = null): array
     {
         $picked = $spans ? implode(',', array_map(fn (array $s): string => $s['start'] . '-' . $s['end'], array_values($spans))) : null;
-        return $this->t->json('GET', '/v1/speakers/from-appearance/samples', query: ['transcriptionId' => $transcriptionId, 'appearance' => $appearance, 'spans' => $picked]);
+        return $this->t->json('GET', '/v1/speakers/from-appearance/samples', query: ['transcription' => $transcriptionId, 'appearance' => $appearance, 'spans' => $picked]);
     }
 
     public function setConsent(string $id, string $consent, ?string $name = null): array

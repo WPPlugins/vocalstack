@@ -208,6 +208,119 @@ final class RealtimeTest extends TestCase
         $this->assertArrayNotHasKey('authorization', $server->request()['headers'], 'the stream URL is signed; no key on it');
     }
 
+    private static function client(WsServer $server): VocalStack
+    {
+        $http = new FakeHttpClient([static fn (array $call) => new HttpResponse(200, [], (string) json_encode([
+            'sessionId' => 'fx', 'streamUrl' => $server->url('/x'), 'expiresAt' => '2026-10-19T00:00:00Z',
+        ]))]);
+        return new VocalStack(apiKey: 'vs_key_x', baseUrl: 'http://api.test', httpClient: $http);
+    }
+
+    private static function paths(WsServer $server): array
+    {
+        return array_values(array_map(fn (array $f): string => $f['payload'], array_filter($server->received(), fn (array $f): bool => $f['op'] === 0)));
+    }
+
+    public function testAFileOrALinkTranscribedAgainAfterALostSocketGivesTheSecondRunAlone(): void
+    {
+        $ready = ['type' => 'session.ready'];
+        $first = [$ready, self::committed(0, 'first 0'), self::committed(1, 'first 1'), self::committed(2, 'first 2')];
+        $second = [self::committed(0, 'second 0'), self::committed(1, 'second 1'), self::committed(2, 'second 2'), self::committed(3, 'second 3'), self::committed(4, 'second 4'), self::done()];
+        foreach (['file', 'url'] as $kind) {
+            $server = new WsServer(['detail' => true, 'connections' => $kind === 'file'
+                ? [['frames' => [...$first, ['$waitBytes' => 3000], ['$drop' => true]]], ['frames' => [$ready, ['$waitEof' => true], ...$second]]]
+                : [['frames' => [...$first, ['$delayMs' => 200], ['$drop' => true]]], ['frames' => [$ready, ['$delayMs' => 200], ...$second]]]]);
+            $commits = [];
+            $onCommit = function (array $s) use (&$commits): void {
+                $commits[] = $s['text'];
+            };
+            $vs = self::client($server);
+            $result = $kind === 'file'
+                ? $vs->realtime->transcribeFile(Upload::bytes(str_repeat('a', 3000)), onCommit: $onCommit)
+                : $vs->realtime->transcribeUrl('https://example.test/a.mp3', onCommit: $onCommit);
+            $this->assertSame('eof', $result->doneReason, $kind);
+            $this->assertSame(['second 0', 'second 1', 'second 2', 'second 3', 'second 4'], array_column($result->segments, 'text'), $kind);
+            $this->assertSame('second 0 second 1 second 2 second 3 second 4', $result->text(), $kind);
+            $this->assertCount(8, $commits, 'the callback gets the lines of both runs');
+            $paths = self::paths($server);
+            $this->assertCount(2, $paths);
+            $this->assertSame(['/x?refile=1', '/x?refile=1'], $paths, 'said on the first connect and on the reconnect: the helper starts its lines over when the run does; no last_seq, the run starts over');
+        }
+    }
+
+    public function testACommittedLineReceivedASecondTimeWithTheSameSeqReplacesTheFirst(): void
+    {
+        $lines = [self::committed(0, 'zero'), self::committed(1, 'one'), self::committed(2, 'two'), self::committed(1, 'one again'), self::committed(2, 'two again'), self::committed(3, 'three'), self::done()];
+        foreach (['file', 'url'] as $kind) {
+            $server = new WsServer(['frames' => [['type' => 'session.ready'], $kind === 'file' ? ['$waitEof' => true] : ['$delayMs' => 200], ...$lines]]);
+            $commits = [];
+            $onCommit = function (array $s) use (&$commits): void {
+                $commits[] = $s['text'];
+            };
+            $vs = self::client($server);
+            $result = $kind === 'file'
+                ? $vs->realtime->transcribeFile(Upload::bytes(str_repeat('a', 3000)), onCommit: $onCommit)
+                : $vs->realtime->transcribeUrl('https://example.test/a.mp3', onCommit: $onCommit);
+            $this->assertSame('eof', $result->doneReason, $kind);
+            $this->assertSame([0, 1, 2, 3], array_column($result->segments, 'seq'), $kind);
+            $this->assertSame(['zero', 'one again', 'two again', 'three'], array_column($result->segments, 'text'), $kind);
+            $this->assertSame('zero one again two again three', $result->text(), $kind);
+            $this->assertSame(['zero', 'one', 'two', 'one again', 'two again', 'three'], $commits, 'the callback gets every frame, also the repeated ones');
+        }
+    }
+
+    public function testTheFirstConnectFollowsA503ThatCarriesRetryAfterSoManyTimesAndNoOther503(): void
+    {
+        $again = fn (?string $after): array => ['rejectUpgrade' => ['status' => 503, 'body' => ['code' => 'unavailable', 'message' => 'Try again in a moment.', 'data' => ['retryable' => true]], 'headers' => $after === null ? [] : ['Retry-After' => $after]]];
+        $ready = ['frames' => [['type' => 'session.ready']]];
+        $server = new WsServer(['detail' => true, 'connections' => [$again('1'), $ready]]);
+        $t0 = microtime(true);
+        RealtimeSession::connect('s', $server->url('/x'))->close();
+        $took = microtime(true) - $t0;
+        $this->assertCount(2, self::paths($server));
+        $this->assertTrue($took >= 1.0 && $took < 2.5, "waited Retry-After: {$took}");
+
+        $server = new WsServer(['detail' => true, 'connections' => [$again(null)]]);
+        try {
+            RealtimeSession::connect('s', $server->url('/x'));
+            $this->fail('a 503 with no Retry-After is the connect\'s error, as before');
+        } catch (VocalStackException $e) {
+            $this->assertSame('unavailable', $e->errorCode);
+        }
+        $this->assertCount(1, self::paths($server));
+
+        $server = new WsServer(['detail' => true, 'connections' => array_fill(0, 4, $again('0.05'))]);
+        try {
+            RealtimeSession::connect('s', $server->url('/x'));
+            $this->fail('the tries are three');
+        } catch (VocalStackException $e) {
+            $this->assertSame('unavailable', $e->errorCode, 'the fourth refusal ends it; a fifth connect would have found no server');
+        }
+        $this->assertCount(4, self::paths($server), 'the first connect and three more tries');
+    }
+
+    public function testRefileIsSaidOnlyByAFileSessionThatCanSendItsFileAgain(): void
+    {
+        $path = function (array $connect): string {
+            $server = new WsServer(['detail' => true, 'frames' => [['type' => 'session.ready']]]);
+            $session = RealtimeSession::connect('s', $server->url('/x'), ...$connect);
+            $session->close();
+            return self::paths($server)[0];
+        };
+        $this->assertSame('/x?refile=1', $path(['inputKind' => 'file', 'resendBufferBytes' => 0, 'refile' => true]));
+        $this->assertSame('/x', $path(['inputKind' => 'file', 'resendBufferBytes' => 0]), 'a file session whose source may be one that is read once');
+        $this->assertSame('/x?resend=30000', $path(['refile' => true]), 'a live session');
+        $this->assertSame('/x?refile=1', $path(['inputKind' => 'url', 'resendBufferBytes' => 0, 'refile' => true]), 'a link whose caller starts its lines over');
+        $this->assertSame('/x', $path(['inputKind' => 'url', 'resendBufferBytes' => 0]), 'a link whose caller did not say so');
+
+        $server = new WsServer(['detail' => true, 'frames' => [['type' => 'session.ready'], ['$waitEof' => true], self::done()]]);
+        [$read, $write] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
+        fwrite($write, 'abc');
+        fclose($write);
+        self::client($server)->realtime->transcribeFile($read);
+        $this->assertSame('/x', self::paths($server)[0], 'a source that can be read only once');
+    }
+
     public function testPaceRealtimeYieldsEventsWhileItSends(): void
     {
         $server = new WsServer(['frames' => [['type' => 'session.ready'], ['$delayMs' => 100], self::committed(0, 'early'),

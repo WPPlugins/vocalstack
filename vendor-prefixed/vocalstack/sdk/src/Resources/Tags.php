@@ -8,7 +8,7 @@ final class Tags extends Group
 {
     public function list(): array
     {
-        return $this->t->json('GET', '/v1/tags')['tags'] ?? [];
+        return self::allPages(fn (?string $c) => $this->t->json('GET', '/v1/tags', query: ['cursor' => $c]), 'tags');
     }
 
     public function create(array $fields): array

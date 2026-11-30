@@ -27,7 +27,7 @@ use VocalStack\WP\Vendor\VocalStack\Resources\Voices;
 
 final class VocalStack
 {
-    public const VERSION = '2.3.0';
+    public const VERSION = '2.5.1';
 
     public const DEFAULT_BASE_URL = Transport::DEFAULT_BASE_URL;
 

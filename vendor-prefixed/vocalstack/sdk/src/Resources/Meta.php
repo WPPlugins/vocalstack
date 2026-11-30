@@ -11,6 +11,11 @@ final class Meta extends Group
         return $this->t->json('GET', '/v1/health');
     }
 
+    public function status(): array
+    {
+        return $this->t->json('GET', '/v1/status');
+    }
+
     public function openapi(): array
     {
         return $this->t->json('GET', '/v1/openapi.json');

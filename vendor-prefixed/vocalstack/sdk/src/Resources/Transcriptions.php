@@ -161,8 +161,15 @@ final class Transcriptions extends ParentResource
         return $this->t->json('POST', $this->path($id, '/publish-token'), json: ['takeover' => $takeover]);
     }
 
-    public function publish(array $grant, ?float $readyDeadline = null, ?callable $onFrame = null): RealtimeSession
-    {
+    public function publish(
+        array $grant,
+        ?float $readyDeadline = null,
+        ?callable $onFrame = null,
+        float $resendBufferS = RealtimeSession::RESEND_BUFFER_S,
+        ?int $resendBufferBytes = null,
+        ?callable $onAudioLost = null,
+        bool $opus = false,
+    ): RealtimeSession {
         if (empty($grant['streamUrl'])) {
             throw new VocalStackException('invalid_state', 'this grant has no streamUrl (an upload has no publisher socket)');
         }
@@ -172,7 +179,20 @@ final class Transcriptions extends ParentResource
             (string) $grant['streamUrl'],
             readyDeadline: $readyDeadline ?: $this->readyDeadline,
             onFrame: $onFrame,
+            resendBufferS: $resendBufferS,
+            resendBufferBytes: $resendBufferBytes,
+            onAudioLost: $onAudioLost,
+            opus: $opus && $this->takesOpus(),
         );
+    }
+
+    private function takesOpus(): bool
+    {
+        try {
+            return in_array('opus', $this->t->json('GET', '/v1/realtime/capabilities')['audio']['codecs'] ?? [], true);
+        } catch (VocalStackException) {
+            return false;
+        }
     }
 
     public function job(string $id): array

@@ -133,6 +133,87 @@ final class Upload
         }
     }
 
+    public function chunksFrom(int $offset, int $chunkBytes = 262144): \Generator
+    {
+        if ($offset < 0) {
+            throw new \OutOfRangeException('Upload::chunksFrom: the offset is before the start');
+        }
+        if ($this->data !== null) {
+            for ($off = $offset, $n = strlen($this->data); $off < $n; $off += $chunkBytes) {
+                yield substr($this->data, $off, $chunkBytes);
+            }
+            return;
+        }
+        if ($this->path !== null) {
+            $fh = @fopen($this->path, 'rb');
+            if ($fh === false) {
+                throw new \RuntimeException("cannot open {$this->path}");
+            }
+            try {
+                if ($offset > 0 && fseek($fh, $offset) !== 0) {
+                    throw new \RuntimeException("cannot read {$this->path} from byte {$offset}");
+                }
+                while (!feof($fh)) {
+                    $chunk = fread($fh, $chunkBytes);
+                    if ($chunk === false) {
+                        throw new \RuntimeException("cannot read {$this->path}");
+                    }
+                    if ($chunk !== '') {
+                        yield $chunk;
+                    }
+                }
+            } finally {
+                fclose($fh);
+            }
+            return;
+        }
+        $seekable = (bool) (stream_get_meta_data($this->stream)['seekable'] ?? false);
+        if (!$seekable && ($offset > 0 || $this->read)) {
+            throw new \RuntimeException("the upload stream can be read only once, and byte {$offset} was asked for again");
+        }
+        $this->read = true;
+        $this->rewind();
+        if ($seekable && $offset > 0 && fseek($this->stream, ($this->start ?? 0) + $offset) !== 0) {
+            throw new \RuntimeException("cannot read the upload stream from byte {$offset}");
+        }
+        while (!feof($this->stream)) {
+            $chunk = fread($this->stream, $chunkBytes);
+            if ($chunk === false) {
+                throw new \RuntimeException('cannot read the upload stream');
+            }
+            if ($chunk === '') {
+                if (feof($this->stream)) {
+                    break;
+                }
+                continue;
+            }
+            yield $chunk;
+        }
+    }
+
+    private bool $read = false;
+
+    public function stamp(): ?array
+    {
+        if ($this->data !== null) {
+            return [strlen($this->data), null];
+        }
+        if ($this->path !== null) {
+            clearstatcache(true, $this->path);
+            if (!@is_file($this->path)) {
+                return null;
+            }
+            $size = @filesize($this->path);
+            $modified = @filemtime($this->path);
+            return $size === false ? null : [$size, $modified === false ? null : $modified];
+        }
+        if (!(stream_get_meta_data($this->stream)['seekable'] ?? false)) {
+            return null;
+        }
+        $stat = @fstat($this->stream);
+        return $stat === false ? null : [(int) $stat['size'], (int) $stat['mtime']];
+    }
+
     public function contents(): string
     {
         $out = '';

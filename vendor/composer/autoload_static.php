@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitefddb8a1b63e11c8a080cd207eae8379
+class ComposerStaticInitb29e2951bd2bb73da1c36e3ff8977cba
 {
     public static $prefixLengthsPsr4 = array (
         'V' =>
@@ -48,6 +48,7 @@ class ComposerStaticInitefddb8a1b63e11c8a080cd207eae8379
         'VocalStack\\WP\\Transcriber\\TranscriberError' => __DIR__ . '/../..' . '/src/Transcriber/TranscriberError.php',
         'VocalStack\\WP\\Transcriber\\Unavailable' => __DIR__ . '/../..' . '/src/Transcriber/Unavailable.php',
         'VocalStack\\WP\\Transcriber\\WpHttpClient' => __DIR__ . '/../..' . '/src/Transcriber/WpHttpClient.php',
+        'VocalStack\\WP\\Widgets\\Library' => __DIR__ . '/../..' . '/src/Widgets/Library.php',
         'VocalStack\\WP\\Widgets\\PlayerRoutes' => __DIR__ . '/../..' . '/src/Widgets/PlayerRoutes.php',
         'VocalStack\\WP\\Widgets\\Policy' => __DIR__ . '/../..' . '/src/Widgets/Policy.php',
         'VocalStack\\WP\\Widgets\\RecordRoutes' => __DIR__ . '/../..' . '/src/Widgets/RecordRoutes.php',
@@ -61,9 +62,9 @@ class ComposerStaticInitefddb8a1b63e11c8a080cd207eae8379
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitefddb8a1b63e11c8a080cd207eae8379::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitefddb8a1b63e11c8a080cd207eae8379::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitefddb8a1b63e11c8a080cd207eae8379::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitb29e2951bd2bb73da1c36e3ff8977cba::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitb29e2951bd2bb73da1c36e3ff8977cba::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitb29e2951bd2bb73da1c36e3ff8977cba::$classMap;
 
         }, null, ClassLoader::class);
     }

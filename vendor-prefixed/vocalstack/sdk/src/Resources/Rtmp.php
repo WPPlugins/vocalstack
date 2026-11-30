@@ -18,7 +18,7 @@ final class Rtmp extends Group
 
     public function listKeys(): array
     {
-        return self::many($this->t->json('GET', '/v1/rtmp/keys'), 'keys');
+        return self::allPages(fn (?string $c) => $this->t->json('GET', '/v1/rtmp/keys', query: ['cursor' => $c]), 'keys');
     }
 
     public function deleteKey(string $id): void

@@ -68,7 +68,7 @@ abstract class ParentResource extends Group
 
     public function listShareLinks(string $id): array
     {
-        return self::many($this->t->json('GET', $this->path($id, '/share-links')), 'links');
+        return self::allPages(fn (?string $c) => $this->t->json('GET', $this->path($id, '/share-links'), query: ['cursor' => $c]), 'links');
     }
 
     public function listScripts(string $id): array

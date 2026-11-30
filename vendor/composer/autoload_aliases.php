@@ -456,6 +456,17 @@ namespace VocalStack\WP\Vendor {
     array (
     ),
   ),
+  'VocalStack\\Tests\\HeartbeatTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'HeartbeatTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\HeartbeatTest',
+    'implements' => 
+    array (
+    ),
+  ),
   'VocalStack\\Tests\\HelpersTest' => 
   array (
     'type' => 'class',
@@ -463,6 +474,17 @@ namespace VocalStack\WP\Vendor {
     'isabstract' => false,
     'namespace' => 'VocalStack\\Tests',
     'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\HelpersTest',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Tests\\OpenEnumsTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'OpenEnumsTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\OpenEnumsTest',
     'implements' => 
     array (
     ),
@@ -507,6 +529,28 @@ namespace VocalStack\WP\Vendor {
     'isabstract' => false,
     'namespace' => 'VocalStack\\Tests',
     'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\ReconnectTest',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Tests\\ResendTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'ResendTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\ResendTest',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Tests\\MidFile' => 
+  array (
+    'type' => 'class',
+    'classname' => 'MidFile',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\MidFile',
     'implements' => 
     array (
     ),
@@ -563,6 +607,17 @@ namespace VocalStack\WP\Vendor {
     'isabstract' => false,
     'namespace' => 'VocalStack\\Tests',
     'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\UploadsTest',
+    'implements' => 
+    array (
+    ),
+  ),
+  'VocalStack\\Tests\\WebSocketTest' => 
+  array (
+    'type' => 'class',
+    'classname' => 'WebSocketTest',
+    'isabstract' => false,
+    'namespace' => 'VocalStack\\Tests',
+    'extends' => 'VocalStack\\WP\\Vendor\\VocalStack\\Tests\\WebSocketTest',
     'implements' => 
     array (
     ),

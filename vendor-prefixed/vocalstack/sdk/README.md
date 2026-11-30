@@ -133,10 +133,111 @@ blocks until the next transcript event, and `$session->poll($seconds)` returns
 what arrives within that time, so a sender can read between sends
 (`paceRealtime` does).
 
+`sendAudio` also reads the socket, without waiting: frames that have arrived
+are kept for the next `poll()` or `events()`, and `onFrame` can be called for
+them inside `sendAudio`. Audio and control frames (`update`, `eof`, `cancel`)
+sent from that callback go out after the audio of the call it ran in, in the
+order they were called.
+
 - `transcript.draft` frames **fully replace** the live tail; never append them.
 - `transcript.committed` segments are immutable, gapless by `segment.seq`,
   and carry word timings.
-- A dropped connection ends the socket (no resume): start a new one.
+- A reconnect of a live session says `last_seq=<n>` in the stream URL's query,
+  the highest `seq` of the committed lines it received (nothing before the
+  first), so the server sends only the lines after it. A server that does not
+  read it sends first the committed lines the client may not have received,
+  with their own `seq` and `sentenceId`, and a line that did arrive then comes
+  a second time: the session's events deliver it twice (keep lines by `seq`).
+- A connection that dies without closing (a network change, a frozen path) is
+  noticed: every connect says `heartbeat=1` in the stream URL's query, and a
+  server that answers with `heartbeatS` on `session.ready` sends a
+  `session.heartbeat` frame that often, whatever the session is doing. When
+  nothing at all arrived for three times `heartbeatS` (12 s at most: the server
+  says 1 to 4 s) the socket is dropped and the session goes on as after a socket lost
+  with no close frame. The reconnect after any live socket lost with no close
+  frame (also one whose server died) offers the audio still kept
+  (`kept_from=<byte>`), and sends it again from the byte `session.ready` names
+  (`resumeFrom`), so what the lost socket swallowed is not lost; when it names
+  none, nothing is sent again. A server that sends no `heartbeatS` is never
+  judged by its silence, and a client whose own timers stood still (a blocked
+  thread, a sleeping machine) starts the count again. `heartbeat: false` on `connect` and `publish`
+  turns it off. It is noticed when the session is next used (a send, `poll`, or the
+  iterator), since PHP runs nothing in between; a session used less often than
+  every half `heartbeatS` is never judged. An app that only sends is judged at
+  each send, until 8 MB of events it has not read are waiting; read them (`poll`).
+  `transcribeFile` and `transcribeUrl`, and their `onCommit`, are for file and link sessions, which start over instead; they keep one line per
+  `seq`, the last received.
+- A reconnect try after such a drop that gets no answer at all is
+  made again on the same waits, four such tries at most (about 1, 2, 3 and 4
+  seconds apart, the last within 13 seconds of the drop), then the session ends with `engine_lost`; an answered
+  refusal for good still ends it at once.
+- A dropped connection ends the realtime session (to go on, create a new one), except after a restart close (1012) or when the server it was on died: the SDK then reconnects to the same `streamUrl` and the realtime session goes on. A restart close that comes before `session.ready` is followed the same way inside `connect` (about 1, 2 and 4 s apart, three more tries at most), so it is not an error of the first connect.
+- After a restart close (1012, a server being replaced), when the server says
+  how many bytes it took (`taken=`, said only for `input.kind` `live`), the SDK
+  sends the audio after that byte again. For this a session keeps
+  the last 30 seconds of audio sent, about 1.9 MB at 16 kHz mono.
+  `resendBufferS` (or `resendBufferBytes`) on `connect` and `publish` changes
+  the size, `0` keeps nothing, and `onAudioLost(int $bytes)` is called when some
+  audio could not be sent again. A file given to `sendFile` or `transcribeFile`
+  is not kept: on a live session it is read again from the byte the server
+  named; on a file session (`input.kind` `file`), where the server names no
+  byte and keeps nothing of an upload it did not finish, it is sent again from
+  its first byte. So give a path or a seekable stream rather than a stream that
+  can be read only once (with such a stream a file session then ends with
+  `engine_lost`). `publish` sizes the buffer for the publisher's format, 16 kHz mono
+  f32le (64,000 bytes a second).
+- The reconnect happens inside `poll()`, `events()` and `sendAudio`, so a
+  caller that only sends audio and reads later is carried on as well (about a
+  second after the send that read the close). The waits between its
+  tries are taken in steps: while the session waits, a `poll($seconds)` returns
+  within its time and `sendAudio` does not wait at all, so the application can
+  go on sending or call `close()`.
+  Three things still block the call that does them: a connect attempt (until
+  the server says ready, at most `readyDeadline` in all), sending the kept
+  audio again (at most the buffer, or the 4 MB of audio that may wait), and
+  sending the rest of a file when the restart came after `sendFile` returned.
+- When the session could not be carried on (the reconnect was refused for
+  good, or its tries ran out) it ends with an error. A caller that only sends
+  learns of it without reading: `ended()` is true, `onAudioLost` is called
+  with the bytes that were waiting for the next socket and then with the size
+  of every `sendAudio` made after the end, and the next `poll()` or `events()`
+  throws the error, once. `sendAudio` itself never throws.
+- A file or link session's socket URL says `refile=1` when the client can
+  start over: for a file, that it can be read and sent again; for a link, that
+  whoever collects the lines drops them when the run starts again. Only then
+  does the server, when its machine stops or its engine is lost mid-way, drop
+  the socket and transcribe again from the start on the next one; without
+  `refile` such a session ends with a retryable `engine_lost` (create a new
+  session). `transcribeFile` says it by itself for a source it can read again and
+  `transcribeUrl` always does; with `connect`, pass `refile: true` when you send a file
+  you can read again with `sendFile`, or collect a link's lines yourself and
+  start them over. When a run starts again the transcript starts over:
+  `seq` and `sentenceId` begin at 0 again, times are those of the new run, and
+  `onCommit` and the session's events deliver the lines again from the first.
+  `transcribeFile` and `transcribeUrl` return the last run alone.
+- The first connect follows an upgrade answered 503 with `Retry-After` (a
+  server that is stopping while another has a place): it waits that long, 30
+  seconds at most, and opens the same `streamUrl` again, three more tries at
+  most, the same tries a restart close before `session.ready` gets. A 503
+  without `Retry-After` is the connect's error, as before.
+- `sendFile` returns when `eof` is written or waits for the next socket, and
+  also when the session ended first: closed by you, ended by the server, or
+  failed. How a session ended comes once, from `events()`, which throws the
+  session's error (also a file that changed or could not be read again after a
+  restart). `sendFile` throws only what reading the source throws on its first
+  pass (no such file), and the session is then closed.
+- Every connect of a session that keeps audio adds `resend=<ms>` to the stream
+  URL's query, the length of its buffer in milliseconds (`resend=30000` by
+  default), so the server knows this client sends again after a restart and
+  how far back; a session with the buffer set to `0` does not. With a buffer
+  under 22 seconds the server keeps the old behaviour on a restart.
+- A reconnect the server answers with 503 "try again" is tried for up to about
+  95 seconds before the session ends with `engine_lost` (it was about 7
+  seconds: three tries). To stop sooner, `close()` the session yourself.
+- A 503 that carries `Retry-After` is tried again after exactly that long
+  (spread upward only, by 30% at most), not after the longer of it and the
+  session's own 1, 2, 4, 8, 15 s waits, and does not move those waits on; a
+  503 without it keeps them. The 90 seconds in all are the same.
 
 ## One-click Connect
 

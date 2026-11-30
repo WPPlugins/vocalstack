@@ -48,8 +48,9 @@ for that transcription, so print the text without a speaker.
   real usage on the account's tier and quotas.
 - Keys are for servers. Never put a key in browser code or in a URL. The API
   refuses a key sent from a web page (`Origin` header) or in a query string.
-- Scopes: `read` (read transcripts, search, export), `write` and
-  `recordings:publish` (create transcriptions, stream live audio), or `*`.
+- Scopes: `read` (read transcripts, search, export), `write` (transcribe
+  files and links, open realtime sessions, change things), `recordings:publish`
+  (start, pause and stop a stored live transcription and send it audio), or `*`.
 - Base URL: `https://api.vocalstack.com` (the default). Override it with
   `VOCALSTACK_BASE_URL` (for example, a local or staging server).
 
