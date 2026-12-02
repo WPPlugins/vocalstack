@@ -4,7 +4,7 @@
 
 namespace VocalStack\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInit47f7652559880a5b15e720f8aea65ef9
+class ComposerStaticInit74a3aa876d8791724750daf9ecc294f9
 {
     public static $files = array (
         '01e31219e70823254d704883cc08e7fb' => __DIR__ . '/..' . '/vocalstack/sdk/src/functions.php',
@@ -68,9 +68,9 @@ class ComposerStaticInit47f7652559880a5b15e720f8aea65ef9
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit47f7652559880a5b15e720f8aea65ef9::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit47f7652559880a5b15e720f8aea65ef9::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit47f7652559880a5b15e720f8aea65ef9::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit74a3aa876d8791724750daf9ecc294f9::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit74a3aa876d8791724750daf9ecc294f9::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit74a3aa876d8791724750daf9ecc294f9::$classMap;
 
         }, null, ClassLoader::class);
     }
